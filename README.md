@@ -24,17 +24,21 @@ Automated research tool powered by Claude Code that tracks topics you care about
 ### Installation
 
 1. Download `ClaudeResearcher-Installer.ps1` from [Releases](https://github.com/ICsharp1/ClaudePu/releases)
-2. Open PowerShell (no need for Admin) and run:
-```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Path\To\ClaudeResearcher-Installer.ps1"
-```
-   **Important:** Always use `-ExecutionPolicy Bypass` flag to avoid security errors.
+
+2. **For automatic scheduling (recommended):**
+   - Right-click PowerShell → "Run as Administrator"
+   - Run: `powershell -ExecutionPolicy Bypass -File "C:\Path\To\ClaudeResearcher-Installer.ps1"`
+
+   **Without admin privileges:**
+   - Open PowerShell normally
+   - Run: `powershell -ExecutionPolicy Bypass -File "C:\Path\To\ClaudeResearcher-Installer.ps1"`
+   - Task Scheduler will be skipped (you can set it up later with the provided script)
 
 3. Follow the prompts to configure:
    - Install location
    - Reports location
    - Email notifications (optional)
-   - Automatic startup (optional)
+   - Automatic startup (requires admin)
 
 ### Add Your First Topic
 
@@ -173,6 +177,12 @@ A: Run `feedback.ps1` after reading reports to tell Claude what you want more/le
 
 **Q: Where are logs stored?**
 A: `checker.log` and `researcher.log` in the install directory.
+
+**Q: I installed without admin. How do I enable automatic scheduling?**
+A: Run PowerShell as Administrator and execute the setup script that was created during installation:
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Users\<YourName>\AppData\Local\ClaudeResearcher\setup-scheduler.ps1"
+```
 
 ## License
 

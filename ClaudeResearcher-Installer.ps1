@@ -3,9 +3,40 @@
 # Run this script to install everything automatically
 # ============================================================
 
+# Check if running as Administrator
+$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
 Write-Host ""
 Write-Host "=== Claude Researcher Installer ===" -ForegroundColor Cyan
 Write-Host ""
+
+if (-not $isAdmin) {
+    Write-Host "WARNING: Not running as Administrator" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "Task Scheduler setup requires admin privileges." -ForegroundColor Yellow
+    Write-Host "You have two options:" -ForegroundColor White
+    Write-Host ""
+    Write-Host "  1. Continue - Install everything, skip Task Scheduler (set it up later)" -ForegroundColor White
+    Write-Host "  2. Exit - Restart PowerShell as Admin and run installer again" -ForegroundColor White
+    Write-Host ""
+    $choice = Read-Host "Enter choice (1 or 2)"
+
+    if ($choice -eq "2") {
+        Write-Host ""
+        Write-Host "To run as Admin:" -ForegroundColor Cyan
+        Write-Host "  1. Right-click PowerShell" -ForegroundColor White
+        Write-Host "  2. Select 'Run as Administrator'" -ForegroundColor White
+        Write-Host "  3. Run: powershell -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -ForegroundColor White
+        Write-Host ""
+        exit 0
+    }
+
+    Write-Host ""
+    Write-Host "Continuing without admin privileges..." -ForegroundColor Green
+    Write-Host "Task Scheduler will be skipped (you can set it up later)" -ForegroundColor Yellow
+    Write-Host ""
+    Start-Sleep -Seconds 2
+}
 
 # Default install location
 $defaultInstallPath = "$env:LOCALAPPDATA\ClaudeResearcher"
@@ -939,8 +970,35 @@ Write-Host "Config saved" -ForegroundColor Green
 # ============================================================
 
 Write-Host ""
-Write-Host "Run automatically on startup? (y/n)" -ForegroundColor Yellow
-$setupScheduler = Read-Host
+if ($isAdmin) {
+    Write-Host "Run automatically on startup? (y/n)" -ForegroundColor Yellow
+    $setupScheduler = Read-Host
+} else {
+    Write-Host "Skipping Task Scheduler setup (requires admin)" -ForegroundColor Yellow
+    $setupScheduler = 'n'
+}
+
+# Always create setup-scheduler.ps1 for later use
+$schedulerScript = @"
+# Run as Admin to set up Task Scheduler
+`$installPath = "$installPath"
+Unregister-ScheduledTask -TaskName "ClaudeResearcherCheck" -Confirm:`$false -ErrorAction SilentlyContinue
+`$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-WindowStyle Hidden -ExecutionPolicy Bypass -File `"`$installPath\checker.ps1`""
+
+`$triggerStartup = New-ScheduledTaskTrigger -AtStartup
+`$triggerStartup.Delay = "PT2M"
+`$triggerDaily = New-ScheduledTaskTrigger -Daily -At "10:00AM"
+
+`$stateChangeTrigger = Get-CimClass -ClassName MSFT_TaskSessionStateChangeTrigger -Namespace Root/Microsoft/Windows/TaskScheduler
+`$triggerUnlock = New-CimInstance -CimClass `$stateChangeTrigger -ClientOnly
+`$triggerUnlock.StateChange = 8
+`$triggerUnlock.Delay = "PT1M"
+
+`$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopOnIdleEnd
+Register-ScheduledTask -TaskName "ClaudeResearcherCheck" -Action `$action -Trigger @(`$triggerStartup, `$triggerDaily, `$triggerUnlock) -Settings `$settings -Description "Claude Researcher" -RunLevel Highest -Force
+Write-Host "Task Scheduler configured!" -ForegroundColor Green
+"@
+$schedulerScript | Set-Content "$installPath\setup-scheduler.ps1" -Encoding UTF8
 
 if ($setupScheduler -eq 'y' -or $setupScheduler -eq 'Y') {
     try {
@@ -966,28 +1024,6 @@ if ($setupScheduler -eq 'y' -or $setupScheduler -eq 'Y') {
         Write-Host "Could not set up Task Scheduler (requires Admin)" -ForegroundColor Red
         Write-Host "To set it up later, run PowerShell as Admin and execute:" -ForegroundColor Yellow
         Write-Host "  powershell -ExecutionPolicy Bypass -File `"$installPath\setup-scheduler.ps1`"" -ForegroundColor White
-
-        # Create a separate scheduler setup script
-        $schedulerScript = @"
-# Run as Admin to set up Task Scheduler
-`$installPath = "$installPath"
-Unregister-ScheduledTask -TaskName "ClaudeResearcherCheck" -Confirm:`$false -ErrorAction SilentlyContinue
-`$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-WindowStyle Hidden -ExecutionPolicy Bypass -File `"`$installPath\checker.ps1`""
-
-`$triggerStartup = New-ScheduledTaskTrigger -AtStartup
-`$triggerStartup.Delay = "PT2M"
-`$triggerDaily = New-ScheduledTaskTrigger -Daily -At "10:00AM"
-
-`$stateChangeTrigger = Get-CimClass -ClassName MSFT_TaskSessionStateChangeTrigger -Namespace Root/Microsoft/Windows/TaskScheduler
-`$triggerUnlock = New-CimInstance -CimClass `$stateChangeTrigger -ClientOnly
-`$triggerUnlock.StateChange = 8
-`$triggerUnlock.Delay = "PT1M"
-
-`$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopOnIdleEnd
-Register-ScheduledTask -TaskName "ClaudeResearcherCheck" -Action `$action -Trigger @(`$triggerStartup, `$triggerDaily, `$triggerUnlock) -Settings `$settings -Description "Claude Researcher" -RunLevel Highest -Force
-Write-Host "Task Scheduler configured!" -ForegroundColor Green
-"@
-        $schedulerScript | Set-Content "$installPath\setup-scheduler.ps1" -Encoding UTF8
     }
 }
 
@@ -1000,6 +1036,14 @@ Write-Host "=== Installation Complete ===" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Installed to: $installPath" -ForegroundColor White
 Write-Host "Reports path: $reportsPath" -ForegroundColor White
+
+if (-not $isAdmin -and ($setupScheduler -ne 'y' -and $setupScheduler -ne 'Y')) {
+    Write-Host ""
+    Write-Host "NOTE: Task Scheduler was not configured (requires admin)" -ForegroundColor Yellow
+    Write-Host "To enable automatic research, run PowerShell as Admin and execute:" -ForegroundColor Yellow
+    Write-Host "  powershell -ExecutionPolicy Bypass -File `"$installPath\setup-scheduler.ps1`"" -ForegroundColor White
+}
+
 Write-Host ""
 Write-Host "Available commands:" -ForegroundColor Yellow
 Write-Host "  powershell -File `"$installPath\add-topic.ps1`"" -ForegroundColor White
