@@ -23,11 +23,13 @@ Automated research tool powered by Claude Code that tracks topics you care about
 
 ### Installation
 
-1. Download `ClaudeResearcher-Installer.ps1`
-2. Run the installer:
+1. Download `ClaudeResearcher-Installer.ps1` from [Releases](https://github.com/ICsharp1/ClaudePu/releases)
+2. Open PowerShell (no need for Admin) and run:
 ```powershell
-powershell -ExecutionPolicy Bypass -File "ClaudeResearcher-Installer.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\Path\To\ClaudeResearcher-Installer.ps1"
 ```
+   **Important:** Always use `-ExecutionPolicy Bypass` flag to avoid security errors.
+
 3. Follow the prompts to configure:
    - Install location
    - Reports location
