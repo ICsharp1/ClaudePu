@@ -1,0 +1,38 @@
+# Logs
+*.log
+checker.log
+researcher.log
+
+# State files
+state.txt
+
+# Reports (user's personal research)
+topics/*/reports/
+
+# Email sender (deprecated)
+email-sender.ps1
+
+# Local config
+config.yaml
+
+# Old install scripts
+install.ps1
+
+# User-specific topic configurations
+topics/*/topic.yaml
+topics/*/seen.yaml
+topics/*/learned.yaml
+topics/*/feedback.yaml
+
+# Keep topic structure but ignore content
+!topics/.gitkeep
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+*.swp
+*.swo
+*~
