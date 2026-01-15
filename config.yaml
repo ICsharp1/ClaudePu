@@ -1,0 +1,9 @@
+defaults:
+  frequency_days: 3
+  max_report_age_days: 30
+
+smtp:
+  server: smtp.gmail.com
+  port: 587
+  user: icsacout@gmail.com
+  password_env: SMTP_PASSWORD

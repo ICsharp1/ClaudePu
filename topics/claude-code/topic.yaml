@@ -1,0 +1,28 @@
+name: Claude Code Updates
+enabled: true
+frequency_days: 3
+
+description: |
+  Track new features, tools, MCP servers, hooks, and best practices
+  for Claude Code CLI. Focus on practical updates that affect daily usage.
+  Look for new slash commands, automation capabilities, and integrations.
+  Find trending repos and tools useful for Claude Code power users.
+
+seed_queries:
+  - "Claude Code changelog"
+  - "Claude Code new features"
+  - "Claude Code MCP servers"
+
+keywords:
+  - hooks
+  - MCP
+  - tools
+  - slash commands
+  - automation
+  - headless mode
+  - skills
+
+email:
+  enabled: true
+  recipients:
+    - israel.tsvi.cohen@gmail.com

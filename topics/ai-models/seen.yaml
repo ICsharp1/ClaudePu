@@ -1,0 +1,21 @@
+items:
+  - id: gpt-5-2
+    title: "GPT-5.2 release"
+    date: 2025-12-11
+    source: openai
+  - id: mistral-3
+    title: "Mistral 3 and Ministral 3 family"
+    date: 2025-12-02
+    source: mistral
+  - id: devstral-2
+    title: "Devstral 2 coding model"
+    date: 2025-12-09
+    source: mistral
+  - id: iquest-coder-v1
+    title: "IQuest-Coder-V1-40B"
+    date: 2026-01-01
+    source: iquestlab
+  - id: nvidia-ces-2026
+    title: "NVIDIA CES 2026 AI models (Nemotron 3, Alpamayo, Cosmos 2)"
+    date: 2026-01-05
+    source: nvidia

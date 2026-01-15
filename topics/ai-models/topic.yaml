@@ -1,0 +1,34 @@
+name: AI Models
+enabled: true
+frequency_days: 3
+
+description: |
+  Track major new AI model releases - both LLMs and image generation.
+  Only report significant models from major labs or genuinely impressive open-source releases.
+  Skip: minor updates, fine-tunes, small parameter models, research papers without released models.
+  Focus on: models you can actually use, API releases, significant benchmarks improvements.
+
+seed_queries:
+  - "new AI model release 2025 2026"
+  - "GPT-5 Claude Gemini new model"
+  - "Stable Diffusion Midjourney DALL-E new version"
+  - "open source LLM release"
+
+keywords:
+  - GPT
+  - Claude
+  - Gemini
+  - Llama
+  - Mistral
+  - Stable Diffusion
+  - Midjourney
+  - DALL-E
+  - Flux
+  - SOTA
+  - benchmark
+  - release
+
+email:
+  enabled: true
+  recipients:
+    - israel.tsvi.cohen@gmail.com
